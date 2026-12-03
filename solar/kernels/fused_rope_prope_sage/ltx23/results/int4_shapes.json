@@ -1,0 +1,86 @@
+{
+ "768x512|attn1 video self|2": {
+  "ms": 7.816901
+ },
+ "768x512|attn1 video self|1": {
+  "ms": 4.306016
+ },
+ "768x512|attn2 text cross|2": {
+  "ms": 1.902266
+ },
+ "768x512|attn2 text cross|1": {
+  "ms": 0.9830725
+ },
+ "any|audio_attn1|2": {
+  "ms": 0.047344
+ },
+ "any|audio_attn1|1": {
+  "ms": 0.04718749999999999
+ },
+ "any|audio_attn2|2": {
+  "ms": 0.074583
+ },
+ "any|audio_attn2|1": {
+  "ms": 0.05487
+ },
+ "768x512|audio_to_video|2": {
+  "ms": 0.381927
+ },
+ "768x512|audio_to_video|1": {
+  "ms": 0.220182
+ },
+ "768x512|video_to_audio|2": {
+  "ms": 0.43674499999999994
+ },
+ "768x512|video_to_audio|1": {
+  "ms": 0.28510399999999997
+ },
+ "1216x704|attn1 video self|2": {
+  "ms": 41.124348499999996
+ },
+ "1216x704|attn1 video self|1": {
+  "ms": 20.642031
+ },
+ "1216x704|attn2 text cross|2": {
+  "ms": 3.9959115
+ },
+ "1216x704|attn2 text cross|1": {
+  "ms": 2.0161974999999996
+ },
+ "1216x704|audio_to_video|2": {
+  "ms": 0.936849
+ },
+ "1216x704|audio_to_video|1": {
+  "ms": 0.506015
+ },
+ "1216x704|video_to_audio|2": {
+  "ms": 0.9773695
+ },
+ "1216x704|video_to_audio|1": {
+  "ms": 0.619974
+ },
+ "1920x1088|attn1 video self|2": {
+  "ms": 249.41145799999998
+ },
+ "1920x1088|attn1 video self|1": {
+  "ms": 124.74744749999999
+ },
+ "1920x1088|attn2 text cross|2": {
+  "ms": 10.341719
+ },
+ "1920x1088|attn2 text cross|1": {
+  "ms": 5.055443
+ },
+ "1920x1088|audio_to_video|2": {
+  "ms": 2.435729
+ },
+ "1920x1088|audio_to_video|1": {
+  "ms": 1.2929424999999999
+ },
+ "1920x1088|video_to_audio|2": {
+  "ms": 2.2980989999999997
+ },
+ "1920x1088|video_to_audio|1": {
+  "ms": 1.5087495
+ }
+}

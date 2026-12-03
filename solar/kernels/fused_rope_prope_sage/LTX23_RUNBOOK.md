@@ -131,50 +131,51 @@ and 33K. A 64-key tile at D=128 is 24% slower (spills); max-skip is worth 2–3%
 attention prologue is the next kernel win). INT8 P·V is accurate with per-(row, 32-key tile) P scales (rel-L2
 0.008) but adds ~250 vector instructions per tile.
 
-## 6. In progress: per-shape table with INT4 and drift vs OpenVINO
+## 6. Per-shape table: OpenVINO SDPA vs INT8 vs INT4, with drift vs OpenVINO
 
-Target: one table per LTX-2.3 attention shape with OpenVINO SDPA / INT8 / INT4 times and the accuracy drift of
-INT8 and INT4 against OpenVINO's own SDPA output on real activations (all fp16). Done so far: OpenVINO and INT8
-timings (`ov_shapes.json`, `ours_shapes.json`) and the drift at 768x512 (`drift_vs_ov_768.json`):
+Full table: `ltx23/results/ltx_perf_accuracy_table.md` (every site, B=2 and B=1, three resolutions). Speed:
+fp16, random inputs at the exact shapes (`ov_shapes.json`, `ours_shapes.json`, `int4_shapes.json`). Drift:
+relative L2 of each kernel's output against OpenVINO's own fp16 SDPA output on real LTX-2.3 activations
+(blocks 8/24/40 at steps 0/15/29; 1920x1088 at steps 0/15), `drift_vs_ov.json`. OpenVINO itself is
+0.0002–0.0003 from exact fp32 everywhere.
 
-| site (768x512) | OpenVINO vs fp32 | INT8 drift vs OpenVINO (rel-L2 mean / max) | INT4 drift vs OpenVINO |
-|---|---|---|---|
-| attn1 video self | 0.0002 | 0.0051 / 0.0077 | 0.0810 / 0.1222 |
-| attn2 text cross | 0.0003 | 0.0089 / 0.0235 | 0.0787 / 0.1809 |
-| audio_attn1 | 0.0002 | 0.0030 / 0.0054 | 0.0425 / 0.0608 |
-| audio_attn2 | 0.0003 | 0.0091 / 0.0149 | 0.0860 / 0.1437 |
-| audio_to_video | 0.0002 | 0.0022 / 0.0030 | 0.0164 / 0.0275 |
-| video_to_audio | 0.0002 | 0.0042 / 0.0063 | 0.0598 / 0.0880 |
+| resolution | site | B | OpenVINO ms | INT8 speedup | INT4 speedup | INT8 drift | INT4 drift |
+|---|---|---|---|---|---|---|---|
+| 768x512 | attn1 video self (6144²) | 2 / 1 | 12.51 / 6.47 | 1.27× / 1.22× | 1.60× / 1.50× | 0.0051 | 0.081 |
+| 768x512 | attn2 text cross (6144 × 1024) | 2 / 1 | 2.42 / 1.21 | 1.10× / 1.11× | 1.27× / 1.23× | 0.0089 | 0.079 |
+| 1216x704 | attn1 video self (13376²) | 2 / 1 | 58.9 / 29.5 | 1.16× / 1.16× | 1.43× / 1.43× | 0.0048 | 0.076 |
+| 1216x704 | attn2 text cross | 2 / 1 | 4.95 / 2.53 | 1.06× / 1.08× | 1.24× / 1.26× | 0.0087 | 0.074 |
+| 1920x1088 | attn1 video self (32640²) | 2 / 1 | 373 / 178 | 1.28× / 1.21× | 1.50× / 1.42× | 0.0046 | 0.073 |
+| 1920x1088 | attn2 text cross | 2 / 1 | 12.2 / 5.97 | 1.05× / 1.05× | 1.18× / 1.18× | 0.0067 | 0.065 |
+| all | audio sites (D=64, 126 audio tokens) | – | 0.005–1.4 | 0.10–0.73× | 0.11–0.77× | 0.002–0.009 | 0.016–0.086 |
 
-Remaining: captures at 1216x704 and 1920x1088, INT4 timings, the drift pass on all captures, and the merged table.
-`ltx23/run_captures.sh` (captures, ~1 h) and `ltx23/finish_table.sh` (waits for `logs/caps.status` = done, then
-runs the rest) do all of it; the result is `logs/ltx_perf_accuracy_table.md`. To check or resume:
+Both kernels are used only on attn1 and attn2; the audio sites stay on OpenVINO's SDPA. Per denoising step
+(attention from the table, linear layers from the FLOP model at 110 TFLOPS, `e2e_estimate.py`):
+
+| resolution | attention per step: OpenVINO → INT8 / INT4 | e2e speedup INT8 / INT4 |
+|---|---|---|
+| 768x512 | 1.50 → 1.24 / 1.02 s (1.21× / 1.47×) | 1.03× / 1.06× |
+| 1216x704 | 6.22 → 5.40 / 4.43 s (1.15× / 1.41×) | 1.04× / 1.10× |
+| 1920x1088 | 36.3 → 29.4 / 25.1 s (1.24× / 1.45×) | 1.11× / 1.19× |
+
+Regenerate (captures from `ltx23/run_captures.sh`, then one GPU job at a time):
 
 ```bash
 cd /home/gta/omni_bench
-cat logs/caps.status logs/finish_table.status          # "done" / "finished ..." when complete
-ls act_capture_ltx/sites_*/                             # 54 captures at 768x512, 36 at the other two resolutions
-# resume from scratch (each script is safe to re-run; the captures overwrite their directory):
-rm -f logs/caps.status; setsid nohup bash ltx/run_captures.sh > /dev/null 2>&1 < /dev/null &
-setsid nohup bash ltx/finish_table.sh > logs/finish_table.out 2>&1 < /dev/null &
-```
-
-Step by step instead (one GPU job at a time):
-
-```bash
 D="act_capture_ltx/sites_768x512 act_capture_ltx/sites_1216x704 act_capture_ltx/sites_1920x1088"
 scripts/rss_guard.sh 24 logs/drift_ov.log   -- ~/ov_env/bin/python ltx/drift_vs_ov.py ov $D      # OpenVINO outputs (.ov_rows.npy)
 scripts/rss_guard.sh 24 logs/drift_ours.log -- ./env.sh python ltx/drift_vs_ov.py ours $D --json logs/drift_vs_ov.json
-scripts/rss_guard.sh 24 logs/int4_shapes.log -- ./env.sh python ltx/ov_vs_ours.py int4 logs/int4_shapes.json
+~/ov_env/bin/python ltx/ov_vs_ours.py ov logs/ov_shapes.json                                       # under rss_guard
+./env.sh python ltx/ov_vs_ours.py ours logs/ours_shapes.json && ./env.sh python ltx/ov_vs_ours.py int4 logs/int4_shapes.json
 python3 ltx/ov_vs_ours.py table logs/ov_shapes.json logs/ours_shapes.json logs/int4_shapes.json logs/drift_vs_ov.json
 ```
 
-After it finishes, copy `logs/{drift_vs_ov.json,int4_shapes.json,ltx_perf_accuracy_table.md}` into
-`ltx23/results/` and put the table in this section.
+`ltx23/finish_table.sh` runs the drift and INT4 steps and writes `logs/ltx_perf_accuracy_table.md` once
+`logs/caps.status` contains `done` (written by `run_captures.sh`).
 
 ## 7. Next steps
 
-1. **Hand-over package for the OpenVINO team:** the table from section 6, the A/B videos and frame grid (5.1),
+1. **Hand-over package for the OpenVINO team:** the table from section 6 (`ltx23/results/ltx_perf_accuracy_table.md`), the A/B videos and frame grid (5.1),
    and both kernels with the PyTorch launcher.
 2. **OpenVINO GPU plugin integration** (if they want it built here): a new SDPA implementation in
    `src/plugins/intel_gpu/src/graph/impls/ocl_v2/sdpa/`, registered in `registry/sdpa_impls.cpp` ahead of
