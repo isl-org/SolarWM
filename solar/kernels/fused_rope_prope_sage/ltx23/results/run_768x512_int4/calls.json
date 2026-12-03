@@ -1,0 +1,308 @@
+[
+ {
+  "site": null,
+  "first_module": null,
+  "q": [
+   2,
+   1024,
+   32,
+   128
+  ],
+  "k": [
+   2,
+   1024,
+   32,
+   128
+  ],
+  "dtype": "torch.bfloat16",
+  "mask": {
+   "shape": [
+    2,
+    32,
+    1,
+    1024
+   ],
+   "dtype": "torch.bfloat16",
+   "all_visible": true
+  }
+ },
+ {
+  "site": null,
+  "first_module": null,
+  "q": [
+   2,
+   1024,
+   32,
+   64
+  ],
+  "k": [
+   2,
+   1024,
+   32,
+   64
+  ],
+  "dtype": "torch.bfloat16",
+  "mask": {
+   "shape": [
+    2,
+    32,
+    1,
+    1024
+   ],
+   "dtype": "torch.bfloat16",
+   "all_visible": true
+  }
+ },
+ {
+  "site": "attn1",
+  "first_module": "transformer_blocks.0.attn1",
+  "q": [
+   2,
+   6144,
+   32,
+   128
+  ],
+  "k": [
+   2,
+   6144,
+   32,
+   128
+  ],
+  "dtype": "torch.bfloat16",
+  "mask": null
+ },
+ {
+  "site": "audio_attn1",
+  "first_module": "transformer_blocks.0.audio_attn1",
+  "q": [
+   2,
+   126,
+   32,
+   64
+  ],
+  "k": [
+   2,
+   126,
+   32,
+   64
+  ],
+  "dtype": "torch.bfloat16",
+  "mask": null
+ },
+ {
+  "site": "attn2",
+  "first_module": "transformer_blocks.0.attn2",
+  "q": [
+   2,
+   6144,
+   32,
+   128
+  ],
+  "k": [
+   2,
+   1024,
+   32,
+   128
+  ],
+  "dtype": "torch.bfloat16",
+  "mask": {
+   "shape": [
+    2,
+    32,
+    1,
+    1024
+   ],
+   "dtype": "torch.bfloat16",
+   "all_visible": true
+  }
+ },
+ {
+  "site": "audio_attn2",
+  "first_module": "transformer_blocks.0.audio_attn2",
+  "q": [
+   2,
+   126,
+   32,
+   64
+  ],
+  "k": [
+   2,
+   1024,
+   32,
+   64
+  ],
+  "dtype": "torch.bfloat16",
+  "mask": {
+   "shape": [
+    2,
+    32,
+    1,
+    1024
+   ],
+   "dtype": "torch.bfloat16",
+   "all_visible": true
+  }
+ },
+ {
+  "site": "audio_to_video_attn",
+  "first_module": "transformer_blocks.0.audio_to_video_attn",
+  "q": [
+   2,
+   6144,
+   32,
+   64
+  ],
+  "k": [
+   2,
+   126,
+   32,
+   64
+  ],
+  "dtype": "torch.bfloat16",
+  "mask": null
+ },
+ {
+  "site": "video_to_audio_attn",
+  "first_module": "transformer_blocks.0.video_to_audio_attn",
+  "q": [
+   2,
+   126,
+   32,
+   64
+  ],
+  "k": [
+   2,
+   6144,
+   32,
+   64
+  ],
+  "dtype": "torch.bfloat16",
+  "mask": null
+ },
+ {
+  "site": "attn1",
+  "first_module": "transformer_blocks.0.attn1",
+  "q": [
+   1,
+   6144,
+   32,
+   128
+  ],
+  "k": [
+   1,
+   6144,
+   32,
+   128
+  ],
+  "dtype": "torch.bfloat16",
+  "mask": null
+ },
+ {
+  "site": "audio_attn1",
+  "first_module": "transformer_blocks.0.audio_attn1",
+  "q": [
+   1,
+   126,
+   32,
+   64
+  ],
+  "k": [
+   1,
+   126,
+   32,
+   64
+  ],
+  "dtype": "torch.bfloat16",
+  "mask": null
+ },
+ {
+  "site": "attn2",
+  "first_module": "transformer_blocks.0.attn2",
+  "q": [
+   1,
+   6144,
+   32,
+   128
+  ],
+  "k": [
+   1,
+   1024,
+   32,
+   128
+  ],
+  "dtype": "torch.bfloat16",
+  "mask": {
+   "shape": [
+    1,
+    32,
+    1,
+    1024
+   ],
+   "dtype": "torch.bfloat16",
+   "all_visible": true
+  }
+ },
+ {
+  "site": "audio_attn2",
+  "first_module": "transformer_blocks.0.audio_attn2",
+  "q": [
+   1,
+   126,
+   32,
+   64
+  ],
+  "k": [
+   1,
+   1024,
+   32,
+   64
+  ],
+  "dtype": "torch.bfloat16",
+  "mask": {
+   "shape": [
+    1,
+    32,
+    1,
+    1024
+   ],
+   "dtype": "torch.bfloat16",
+   "all_visible": true
+  }
+ },
+ {
+  "site": "audio_to_video_attn",
+  "first_module": "transformer_blocks.0.audio_to_video_attn",
+  "q": [
+   1,
+   6144,
+   32,
+   64
+  ],
+  "k": [
+   1,
+   126,
+   32,
+   64
+  ],
+  "dtype": "torch.bfloat16",
+  "mask": null
+ },
+ {
+  "site": "video_to_audio_attn",
+  "first_module": "transformer_blocks.0.video_to_audio_attn",
+  "q": [
+   1,
+   126,
+   32,
+   64
+  ],
+  "k": [
+   1,
+   6144,
+   32,
+   64
+  ],
+  "dtype": "torch.bfloat16",
+  "mask": null
+ }
+]

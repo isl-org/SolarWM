@@ -7,6 +7,7 @@ Prefill (q_len >= 2): one kernel call per (layer, chunk); the chunk's queries at
 the cache, with a bottom-right aligned causal mask (query i sees keys <= i + Skv - Sq).
   * "sage":  sage_causal  (smoothed INT4 Q*K^T, bf16 P*V)
   * "flash": flash_causal (bf16 flash attention, same sycl-tla tiling) -- the baseline
+  * "sage_ocl": sage_causal_ocl (the OpenCL C port of sage_causal, Sage_OpenCL/sage_causal.cl)
 Decode (q_len == 1): torch SDPA with native GQA for both arms (no mask; the token sees all keys).
 
 No attention mask is ever materialised: the registered mask builder returns None (an explicit
@@ -25,6 +26,12 @@ sys.path.insert(0, os.environ.get("SAGE_BUILD_DIR", f"{KDIR}/build"))
 sys.path.insert(0, os.environ.get("FLASH_BUILD_DIR", f"{KDIR}/build_flash"))
 import sage_causal   # noqa: E402
 import flash_causal  # noqa: E402
+# OpenCL port of the same kernel (Sage_OpenCL/sage_causal.cl via torch_ext/build_torch.sh), module sage_causal_ocl
+sys.path.insert(0, os.environ.get("OCL_BUILD_DIR", f"{KDIR}/build_ocl"))
+try:
+    import sage_causal_ocl  # noqa: E402
+except ImportError:
+    sage_causal_ocl = None
 
 NAME = "vl_xpu"
 _ARM = "sage"
@@ -34,7 +41,8 @@ TIMED = []          # (start_event, end_event, sq, skv) for prefill attention ca
 
 def set_arm(arm: str):
     global _ARM
-    assert arm in ("sage", "flash"), arm
+    assert arm in ("sage", "flash", "sage_ocl"), arm
+    assert arm != "sage_ocl" or sage_causal_ocl is not None, "sage_causal_ocl not built (OCL_BUILD_DIR)"
     _ARM = arm
 
 
@@ -63,7 +71,7 @@ def attention_forward(module, query, key, value, attention_mask=None, dropout=0.
     q = query.transpose(1, 2).contiguous()       # free: already [B,S,H,D] in memory
     k = key.transpose(1, 2).contiguous()
     v = value.transpose(1, 2).contiguous()
-    kernel = sage_causal if _ARM == "sage" else flash_causal
+    kernel = {"sage": sage_causal, "flash": flash_causal, "sage_ocl": sage_causal_ocl}[_ARM]
     if _TIMING:
         start, end = torch.xpu.Event(enable_timing=True), torch.xpu.Event(enable_timing=True)
         start.record()

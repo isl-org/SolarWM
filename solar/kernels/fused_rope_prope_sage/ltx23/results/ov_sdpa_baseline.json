@@ -1,0 +1,137 @@
+[
+ {
+  "case": "self_6k",
+  "layout": "bhsd",
+  "batch": 1,
+  "sq": 6144,
+  "skv": 6144,
+  "sdpa_ms": 6.919,
+  "all_nodes_ms": 6.919,
+  "tflops": 89.38795933285158,
+  "exec_types": [
+   "ocl::sdpa::opt__f16"
+  ]
+ },
+ {
+  "case": "self_6k",
+  "layout": "bhsd",
+  "batch": 2,
+  "sq": 6144,
+  "skv": 6144,
+  "sdpa_ms": 13.222999999999999,
+  "all_nodes_ms": 13.222999999999999,
+  "tflops": 93.54538162655979,
+  "exec_types": [
+   "ocl::sdpa::opt__f16"
+  ]
+ },
+ {
+  "case": "self_6k",
+  "layout": "bshd",
+  "batch": 1,
+  "sq": 6144,
+  "skv": 6144,
+  "sdpa_ms": 6.5975,
+  "all_nodes_ms": 7.474500000000001,
+  "tflops": 93.74388641515726,
+  "exec_types": [
+   "ocl::sdpa::opt__f16",
+   "permute_f_y_axes__f16"
+  ]
+ },
+ {
+  "case": "self_6k",
+  "layout": "bshd",
+  "batch": 2,
+  "sq": 6144,
+  "skv": 6144,
+  "sdpa_ms": 12.774000000000001,
+  "all_nodes_ms": 14.510000000000002,
+  "tflops": 96.83345711977454,
+  "exec_types": [
+   "ocl::sdpa::opt__f16",
+   "permute_f_y_axes__f16"
+  ]
+ },
+ {
+  "case": "self_13k",
+  "layout": "bhsd",
+  "batch": 1,
+  "sq": 13376,
+  "skv": 13376,
+  "sdpa_ms": 29.902,
+  "all_nodes_ms": 29.902,
+  "tflops": 98.03298402728913,
+  "exec_types": [
+   "ocl::sdpa::opt__f16"
+  ]
+ },
+ {
+  "case": "self_13k",
+  "layout": "bshd",
+  "batch": 1,
+  "sq": 13376,
+  "skv": 13376,
+  "sdpa_ms": 29.607,
+  "all_nodes_ms": 31.490499999999997,
+  "tflops": 99.00977094551963,
+  "exec_types": [
+   "ocl::sdpa::opt__f16",
+   "permute_f_y_axes__f16"
+  ]
+ },
+ {
+  "case": "self_33k",
+  "layout": "bhsd",
+  "batch": 1,
+  "sq": 32640,
+  "skv": 32640,
+  "sdpa_ms": 178.353,
+  "all_nodes_ms": 178.353,
+  "tflops": 97.86779883938033,
+  "exec_types": [
+   "ocl::sdpa::opt__f16"
+  ]
+ },
+ {
+  "case": "self_33k",
+  "layout": "bshd",
+  "batch": 1,
+  "sq": 32640,
+  "skv": 32640,
+  "sdpa_ms": 177.821,
+  "all_nodes_ms": 182.4255,
+  "tflops": 98.16059704084445,
+  "exec_types": [
+   "ocl::sdpa::opt__f16",
+   "permute_f_y_axes__f16"
+  ]
+ },
+ {
+  "case": "cross_13k",
+  "layout": "bhsd",
+  "batch": 1,
+  "sq": 13376,
+  "skv": 1024,
+  "sdpa_ms": 2.662,
+  "all_nodes_ms": 2.662,
+  "tflops": 84.30204403305787,
+  "exec_types": [
+   "ocl::sdpa::opt__f16"
+  ]
+ },
+ {
+  "case": "cross_13k",
+  "layout": "bshd",
+  "batch": 1,
+  "sq": 13376,
+  "skv": 1024,
+  "sdpa_ms": 2.7030000000000003,
+  "all_nodes_ms": 3.4445,
+  "tflops": 83.0233226844247,
+  "exec_types": [
+   "ocl::sdpa::opt__f16",
+   "permute_f_y_axes__f16"
+  ]
+ }
+]

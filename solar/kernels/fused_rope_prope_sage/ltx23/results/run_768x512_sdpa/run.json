@@ -1,0 +1,292 @@
+{
+ "repo": "diffusers/LTX-2.3-Diffusers",
+ "out": "/home/gta/omni_bench/ltx_runs/cat_768x512_sdpa",
+ "prompt": "A cat stretches lazily on a sunny windowsill, purring softly, the gentle sound of birds chirping outside.",
+ "width": 768,
+ "height": 512,
+ "frames": 121,
+ "fps": 24.0,
+ "steps": 30,
+ "seed": 0,
+ "resident": 16,
+ "layers": [],
+ "capture_steps": [
+  0,
+  7,
+  15,
+  22,
+  29
+ ],
+ "attn": "sdpa",
+ "sage_sites": [
+  "attn1",
+  "attn2"
+ ],
+ "ocl_options": "-DSAGE_WG_SYNC_MIN_KV=8192",
+ "no_decode": false,
+ "denoise_wall_s": 547.5762288570404,
+ "stream_s": 458.03132581710815,
+ "resident_blocks": 16,
+ "attn_ms_total": {
+  "connector": 29.229427999999995,
+  "attn1": 38105.003102,
+  "audio_attn1": 55.631375000000006,
+  "attn2": 7512.291059000001,
+  "audio_attn2": 169.659043,
+  "audio_to_video_attn": 651.397194,
+  "video_to_audio_attn": 528.111786
+ },
+ "attn_ms_per_step": [
+  {
+   "connector": 29.229427999999995,
+   "attn1": 1265.425781,
+   "audio_attn1": 1.825942999999999,
+   "attn2": 259.790422,
+   "audio_attn2": 16.845575000000007,
+   "audio_to_video_attn": 23.46979799999999,
+   "video_to_audio_attn": 19.367239000000005
+  },
+  {
+   "attn1": 1266.912707000001,
+   "audio_attn1": 1.8492209999999996,
+   "attn2": 248.97973899999994,
+   "audio_attn2": 5.243125,
+   "audio_to_video_attn": 21.717239,
+   "video_to_audio_attn": 17.44353999999999
+  },
+  {
+   "attn1": 1268.6046889999996,
+   "audio_attn1": 1.857969999999999,
+   "attn2": 249.58917200000022,
+   "audio_attn2": 5.208748,
+   "audio_to_video_attn": 21.712708000000003,
+   "video_to_audio_attn": 17.507706999999996
+  },
+  {
+   "attn1": 1269.1001509999994,
+   "audio_attn1": 1.8507350000000005,
+   "attn2": 249.64573599999994,
+   "audio_attn2": 5.256309999999999,
+   "audio_to_video_attn": 21.615785000000006,
+   "video_to_audio_attn": 17.474892999999998
+  },
+  {
+   "attn1": 1269.6871849999998,
+   "audio_attn1": 1.8586420000000006,
+   "attn2": 249.71957500000002,
+   "audio_attn2": 5.208483999999999,
+   "audio_to_video_attn": 21.61766,
+   "video_to_audio_attn": 17.45890399999999
+  },
+  {
+   "attn1": 1270.8657899999992,
+   "audio_attn1": 1.8522970000000005,
+   "attn2": 250.02287199999992,
+   "audio_attn2": 5.295519999999997,
+   "audio_to_video_attn": 21.654999999999994,
+   "video_to_audio_attn": 17.542446000000005
+  },
+  {
+   "attn1": 1270.7479139999991,
+   "audio_attn1": 1.848847999999999,
+   "attn2": 250.18088399999993,
+   "audio_attn2": 5.248171999999999,
+   "audio_to_video_attn": 21.618079999999992,
+   "video_to_audio_attn": 17.56390700000001
+  },
+  {
+   "attn1": 1269.9541689999996,
+   "audio_attn1": 1.8634910000000013,
+   "attn2": 249.71604699999997,
+   "audio_attn2": 5.2870300000000015,
+   "audio_to_video_attn": 21.691565000000008,
+   "video_to_audio_attn": 17.505467000000003
+  },
+  {
+   "attn1": 1271.0657869999998,
+   "audio_attn1": 1.851822,
+   "attn2": 250.55333900000008,
+   "audio_attn2": 5.274842,
+   "audio_to_video_attn": 21.768280999999998,
+   "video_to_audio_attn": 17.515727
+  },
+  {
+   "attn1": 1271.1520249999999,
+   "audio_attn1": 1.848585,
+   "attn2": 250.01244900000006,
+   "audio_attn2": 5.2068249999999985,
+   "audio_to_video_attn": 21.627450999999997,
+   "video_to_audio_attn": 17.47286600000001
+  },
+  {
+   "attn1": 1270.426457,
+   "audio_attn1": 1.8562959999999995,
+   "attn2": 250.49650999999994,
+   "audio_attn2": 5.2471299999999985,
+   "audio_to_video_attn": 21.667236999999997,
+   "video_to_audio_attn": 17.552963999999992
+  },
+  {
+   "attn1": 1271.0746279999994,
+   "audio_attn1": 1.853757,
+   "attn2": 250.107816,
+   "audio_attn2": 5.314940000000001,
+   "audio_to_video_attn": 21.712974999999993,
+   "video_to_audio_attn": 17.435780999999995
+  },
+  {
+   "attn1": 1270.986777999999,
+   "audio_attn1": 1.8525980000000004,
+   "attn2": 250.46510200000006,
+   "audio_attn2": 5.286301999999999,
+   "audio_to_video_attn": 21.713437000000006,
+   "video_to_audio_attn": 17.550421999999994
+  },
+  {
+   "attn1": 1270.657185,
+   "audio_attn1": 1.84948,
+   "attn2": 250.18400199999996,
+   "audio_attn2": 5.276044000000001,
+   "audio_to_video_attn": 21.716463000000005,
+   "video_to_audio_attn": 17.56203
+  },
+  {
+   "attn1": 1270.8242200000004,
+   "audio_attn1": 1.8576039999999991,
+   "attn2": 250.40796700000004,
+   "audio_attn2": 5.315098999999997,
+   "audio_to_video_attn": 21.693325,
+   "video_to_audio_attn": 17.524949999999993
+  },
+  {
+   "attn1": 1269.859905000001,
+   "audio_attn1": 1.8438549999999991,
+   "attn2": 250.6453629999999,
+   "audio_attn2": 5.328652000000001,
+   "audio_to_video_attn": 21.633129999999998,
+   "video_to_audio_attn": 17.574060000000006
+  },
+  {
+   "attn1": 1272.0564010000007,
+   "audio_attn1": 1.8556759999999999,
+   "attn2": 250.30781600000023,
+   "audio_attn2": 5.2311440000000005,
+   "audio_to_video_attn": 21.645208000000007,
+   "video_to_audio_attn": 17.515103000000003
+  },
+  {
+   "attn1": 1270.4251039999997,
+   "audio_attn1": 1.847756999999999,
+   "attn2": 250.173432,
+   "audio_attn2": 5.249058000000002,
+   "audio_to_video_attn": 21.63058,
+   "video_to_audio_attn": 17.653015
+  },
+  {
+   "attn1": 1271.1622859999995,
+   "audio_attn1": 1.8595819999999992,
+   "attn2": 250.19285700000015,
+   "audio_attn2": 5.302553999999999,
+   "audio_to_video_attn": 21.657658000000012,
+   "video_to_audio_attn": 17.576872000000005
+  },
+  {
+   "attn1": 1270.4888050000002,
+   "audio_attn1": 1.8617680000000005,
+   "attn2": 250.1596330000002,
+   "audio_attn2": 5.2490130000000015,
+   "audio_to_video_attn": 21.631558999999996,
+   "video_to_audio_attn": 17.529998999999997
+  },
+  {
+   "attn1": 1272.40062,
+   "audio_attn1": 1.8638039999999987,
+   "attn2": 250.03630400000003,
+   "audio_attn2": 5.260414000000002,
+   "audio_to_video_attn": 21.64136000000001,
+   "video_to_audio_attn": 17.620825999999994
+  },
+  {
+   "attn1": 1271.3659860000002,
+   "audio_attn1": 1.8619829999999997,
+   "attn2": 250.54547000000005,
+   "audio_attn2": 5.351771999999999,
+   "audio_to_video_attn": 21.694120000000012,
+   "video_to_audio_attn": 17.59552
+  },
+  {
+   "attn1": 1270.7402070000003,
+   "audio_attn1": 1.8552620000000002,
+   "attn2": 250.04427199999992,
+   "audio_attn2": 5.257299000000001,
+   "audio_to_video_attn": 21.600104999999992,
+   "video_to_audio_attn": 17.503070000000008
+  },
+  {
+   "attn1": 1269.826719,
+   "audio_attn1": 1.8459389999999989,
+   "attn2": 250.45785500000005,
+   "audio_attn2": 5.306093999999998,
+   "audio_to_video_attn": 21.626880999999994,
+   "video_to_audio_attn": 17.594474
+  },
+  {
+   "attn1": 1271.0347390000002,
+   "audio_attn1": 1.8632879999999985,
+   "attn2": 250.16052100000005,
+   "audio_attn2": 5.300200000000002,
+   "audio_to_video_attn": 21.599119000000005,
+   "video_to_audio_attn": 17.619532
+  },
+  {
+   "attn1": 1270.3082749999996,
+   "audio_attn1": 1.8672369999999996,
+   "attn2": 250.52521199999984,
+   "audio_attn2": 5.249225,
+   "audio_to_video_attn": 21.652918000000007,
+   "video_to_audio_attn": 17.509687999999993
+  },
+  {
+   "attn1": 1270.0189549999989,
+   "audio_attn1": 1.840422999999999,
+   "attn2": 250.05791999999985,
+   "audio_attn2": 5.219320000000003,
+   "audio_to_video_attn": 21.594738999999993,
+   "video_to_audio_attn": 17.632968
+  },
+  {
+   "attn1": 1269.549166,
+   "audio_attn1": 1.850627999999999,
+   "attn2": 249.953078,
+   "audio_attn2": 5.351506000000001,
+   "audio_to_video_attn": 21.625626000000004,
+   "video_to_audio_attn": 17.580831999999994
+  },
+  {
+   "attn1": 1269.7465680000005,
+   "audio_attn1": 1.8693819999999994,
+   "attn2": 249.57703299999997,
+   "audio_attn2": 5.233805,
+   "audio_to_video_attn": 21.596458,
+   "video_to_audio_attn": 17.516515000000002
+  },
+  {
+   "attn1": 1268.5338999999997,
+   "audio_attn1": 1.8675019999999998,
+   "attn2": 249.5826610000001,
+   "audio_attn2": 5.254840999999999,
+   "audio_to_video_attn": 21.570729000000004,
+   "video_to_audio_attn": 17.610469000000005
+  }
+ ],
+ "routed": {
+  "None:sdpa": 16,
+  "attn1:sdpa": 4290,
+  "audio_attn1:sdpa": 4290,
+  "attn2:sdpa": 4320,
+  "audio_attn2:sdpa": 4320,
+  "audio_to_video_attn:sdpa": 2880,
+  "video_to_audio_attn:sdpa": 2880
+ },
+ "sage_info": null
+}

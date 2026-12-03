@@ -4,6 +4,7 @@ One model load; arms are switched per call (same weights), alternating order per
   sdpa      every attention call on torch SDPA
   sage      thinker (causal, GQA) + audio encoder on the Sage kernel; vision / decode on SDPA
   sage_l3   sage, but thinker layer 3 kept on SDPA (its INT4 error grows with context)
+  sage_ocl  sage with the OpenCL port of the kernel (sage_causal_ocl, OCL_BUILD_DIR)
 
 Per (sample, arm) row in the output JSONL:
   ttft_s            generate() start -> first logits processor call (after device sync)
@@ -21,7 +22,7 @@ from transformers import LogitsProcessor, LogitsProcessorList
 sys.path.insert(0, "/home/gta/omni_bench/scripts")
 sys.path.insert(0, "/home/gta/omni_bench/ruler")
 import sage_attention as SA  # noqa: E402
-from model_loader import load  # noqa: E402
+from model_loader import load, load_moe  # noqa: E402
 from score import score  # noqa: E402
 
 DATA = "/home/gta/omni_bench/ruler/data/ruler_{}.jsonl"
@@ -32,6 +33,7 @@ EOS_IDS = None
 def set_arm(arm):
     SA.set_force_sdpa(arm == "sdpa")
     SA.set_sdpa_layers({3} if arm == "sage_l3" else set())
+    SA.set_kernel("ocl" if arm == "sage_ocl" else "sycl")
 
 
 class FirstToken(LogitsProcessor):
@@ -49,12 +51,11 @@ class FirstToken(LogitsProcessor):
         return scores
 
 
-def active_params_per_token(model):
-    """Logical weights touched per token in the thinker text model (experts scaled by top_k / E)."""
-    tc = model.config.thinker_config.text_config
+def active_params_per_token(lm, tc):
+    """Logical weights touched per token in the decoder (experts scaled by top_k / E)."""
     frac = tc.num_experts_per_tok / tc.num_experts
     total = 0
-    for name, m in model.thinker.model.language_model.named_modules():
+    for name, m in lm.named_modules():
         fin = getattr(m, "in_features", None) or getattr(m, "infeatures", None)
         fout = getattr(m, "out_features", None) or getattr(m, "outfeatures", None)
         if fin and fout and not any(True for _ in m.children()):
@@ -62,8 +63,7 @@ def active_params_per_token(model):
     return total
 
 
-def thinker_weight_bytes(model):
-    lm = model.thinker.model.language_model
+def thinker_weight_bytes(lm):
     return sum(t.numel() * t.element_size() for t in list(lm.parameters()) + list(lm.buffers()))
 
 
@@ -95,17 +95,23 @@ def main():
     ap.add_argument("--tasks", nargs="*")
     ap.add_argument("--tag", default="run")
     ap.add_argument("--max-new-tokens", type=int, help="override RULER's per-task value")
+    ap.add_argument("--model", choices=["omni", "moe2507"], default="omni",
+                    help="omni: Qwen3-Omni thinker; moe2507: Qwen3-30B-A3B-Instruct-2507 (same decoder)")
     a = ap.parse_args()
 
     SA.register()
-    model, proc = load(SA.NAME)
-    tok = proc.tokenizer
+    if a.model == "omni":
+        model, proc = load(SA.NAME)
+        tok, gen_model, tc, lm = proc.tokenizer, model.thinker, model.config.thinker_config.text_config, \
+            model.thinker.model.language_model
+    else:
+        model, tok = load_moe(attn_implementation=SA.NAME)
+        gen_model, tc, lm = model, model.config, model.model
     global EOS_IDS
     EOS_IDS = [tok.convert_tokens_to_ids("<|im_end|>"), tok.convert_tokens_to_ids("<|endoftext|>")]
-    tc = model.config.thinker_config.text_config
     H, Hkv, D, NL = tc.num_attention_heads, tc.num_key_value_heads, tc.head_dim, tc.num_hidden_layers
-    act_params = active_params_per_token(model)
-    w_bytes = thinker_weight_bytes(model)
+    act_params = active_params_per_token(lm, tc)
+    w_bytes = thinker_weight_bytes(lm)
     weights_gib = torch.xpu.memory_allocated() / 2**30
     print(f"active params/token={act_params/1e9:.3f}B thinker weight bytes={w_bytes/2**30:.2f} GiB "
           f"resident={weights_gib:.2f} GiB", flush=True)
@@ -132,7 +138,7 @@ def main():
         with torch.no_grad():
             # The checkpoint's generation_config has no eos_token_id: without this, generation never
             # stops and runs to max_new_tokens emitting junk after the answer.
-            out = model.thinker.generate(**enc, max_new_tokens=mnt, do_sample=False,
+            out = gen_model.generate(**enc, max_new_tokens=mnt, do_sample=False,
                                          eos_token_id=EOS_IDS, pad_token_id=EOS_IDS[1],
                                          logits_processor=LogitsProcessorList([ft]))
         torch.xpu.synchronize()
@@ -149,7 +155,7 @@ def main():
         a_fl = attn_flops(L, H, D, NL)
         p_fl = 2 * act_params * L + a_fl
         a_by = attn_bytes(L, H, Hkv, D, NL, arm, sage_layers)
-        row = dict(tag=a.tag, length=r["length_bucket"], tokens=L, task=r["task"], index=r["index"], arm=arm,
+        row = dict(tag=a.tag, model=a.model, length=r["length_bucket"], tokens=L, task=r["task"], index=r["index"], arm=arm,
                    ttft_s=ttft, e2e_s=t1 - t0, n_gen=n_gen, tpot_s=(t1 - ft.t) / max(n_gen - 1, 1),
                    peak_prefill_gib=ft.peak / 2**30, act_prefill_gib=ft.peak / 2**30 - weights_gib,
                    peak_total_gib=torch.xpu.max_memory_allocated() / 2**30,

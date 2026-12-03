@@ -1,0 +1,478 @@
+{
+ "768x512|attn1 video self|2": {
+  "bshd": {
+   "sdpa_ms": 12.507000000000001,
+   "all_ms": 14.238499999999998,
+   "kernels": [
+    "ocl::sdpa::opt__f16",
+    "permute_f_y_axes__f16"
+   ]
+  },
+  "bhsd": {
+   "sdpa_ms": 12.7605,
+   "all_ms": 12.7605,
+   "kernels": [
+    "ocl::sdpa::opt__f16"
+   ]
+  }
+ },
+ "768x512|attn1 video self|1": {
+  "bshd": {
+   "sdpa_ms": 6.469,
+   "all_ms": 7.356,
+   "kernels": [
+    "ocl::sdpa::opt__f16",
+    "permute_f_y_axes__f16"
+   ]
+  },
+  "bhsd": {
+   "sdpa_ms": 6.5385,
+   "all_ms": 6.5385,
+   "kernels": [
+    "ocl::sdpa::opt__f16"
+   ]
+  }
+ },
+ "768x512|attn2 text cross|2": {
+  "bshd": {
+   "sdpa_ms": 2.4165,
+   "all_ms": 3.2015000000000002,
+   "kernels": [
+    "ocl::sdpa::opt__f16",
+    "permute_f_y_axes__f16"
+   ]
+  },
+  "bhsd": {
+   "sdpa_ms": 2.456,
+   "all_ms": 2.456,
+   "kernels": [
+    "ocl::sdpa::opt__f16"
+   ]
+  }
+ },
+ "768x512|attn2 text cross|1": {
+  "bshd": {
+   "sdpa_ms": 1.238,
+   "all_ms": 1.6395,
+   "kernels": [
+    "ocl::sdpa::opt__f16",
+    "permute_f_y_axes__f16"
+   ]
+  },
+  "bhsd": {
+   "sdpa_ms": 1.2115,
+   "all_ms": 1.2115,
+   "kernels": [
+    "ocl::sdpa::opt__f16"
+   ]
+  }
+ },
+ "any|audio_attn1|2": {
+  "bshd": {
+   "sdpa_ms": 0.009000000000000001,
+   "all_ms": 0.014,
+   "kernels": [
+    "ocl::sdpa::opt__f16",
+    "permute_f_y_axes__f16"
+   ]
+  },
+  "bhsd": {
+   "sdpa_ms": 0.008,
+   "all_ms": 0.008,
+   "kernels": [
+    "ocl::sdpa::opt__f16"
+   ]
+  }
+ },
+ "any|audio_attn1|1": {
+  "bshd": {
+   "sdpa_ms": 0.005,
+   "all_ms": 0.008,
+   "kernels": [
+    "ocl::sdpa::opt__f16",
+    "permute_f_y_axes__f16"
+   ]
+  },
+  "bhsd": {
+   "sdpa_ms": 0.005,
+   "all_ms": 0.005,
+   "kernels": [
+    "ocl::sdpa::opt__f16"
+   ]
+  }
+ },
+ "any|audio_attn2|2": {
+  "bshd": {
+   "sdpa_ms": 0.033,
+   "all_ms": 0.10400000000000001,
+   "kernels": [
+    "ocl::sdpa::opt__f16",
+    "permute_f_y_axes__f16"
+   ]
+  },
+  "bhsd": {
+   "sdpa_ms": 0.034999999999999996,
+   "all_ms": 0.034999999999999996,
+   "kernels": [
+    "ocl::sdpa::opt__f16"
+   ]
+  }
+ },
+ "any|audio_attn2|1": {
+  "bshd": {
+   "sdpa_ms": 0.023,
+   "all_ms": 0.041,
+   "kernels": [
+    "ocl::sdpa::opt__f16",
+    "permute_f_y_axes__f16"
+   ]
+  },
+  "bhsd": {
+   "sdpa_ms": 0.020999999999999998,
+   "all_ms": 0.020999999999999998,
+   "kernels": [
+    "ocl::sdpa::opt__f16"
+   ]
+  }
+ },
+ "768x512|audio_to_video|2": {
+  "bshd": {
+   "sdpa_ms": 0.29300000000000004,
+   "all_ms": 0.611,
+   "kernels": [
+    "ocl::sdpa::opt__f16",
+    "permute_f_y_axes__f16"
+   ]
+  },
+  "bhsd": {
+   "sdpa_ms": 0.297,
+   "all_ms": 0.297,
+   "kernels": [
+    "ocl::sdpa::opt__f16"
+   ]
+  }
+ },
+ "768x512|audio_to_video|1": {
+  "bshd": {
+   "sdpa_ms": 0.129,
+   "all_ms": 0.291,
+   "kernels": [
+    "ocl::sdpa::opt__f16",
+    "permute_f_y_axes__f16"
+   ]
+  },
+  "bhsd": {
+   "sdpa_ms": 0.14400000000000002,
+   "all_ms": 0.14400000000000002,
+   "kernels": [
+    "ocl::sdpa::opt__f16"
+   ]
+  }
+ },
+ "768x512|video_to_audio|2": {
+  "bshd": {
+   "sdpa_ms": 0.23299999999999998,
+   "all_ms": 0.832,
+   "kernels": [
+    "ocl::sdpa::opt__f16",
+    "permute_f_y_axes__f16"
+   ]
+  },
+  "bhsd": {
+   "sdpa_ms": 0.23800000000000002,
+   "all_ms": 0.23800000000000002,
+   "kernels": [
+    "ocl::sdpa::opt__f16"
+   ]
+  }
+ },
+ "768x512|video_to_audio|1": {
+  "bshd": {
+   "sdpa_ms": 0.14250000000000002,
+   "all_ms": 0.452,
+   "kernels": [
+    "ocl::sdpa::opt__f16",
+    "permute_f_y_axes__f16"
+   ]
+  },
+  "bhsd": {
+   "sdpa_ms": 0.14450000000000002,
+   "all_ms": 0.14450000000000002,
+   "kernels": [
+    "ocl::sdpa::opt__f16"
+   ]
+  }
+ },
+ "1216x704|attn1 video self|2": {
+  "bshd": {
+   "sdpa_ms": 58.893499999999996,
+   "all_ms": 62.649,
+   "kernels": [
+    "ocl::sdpa::opt__f16",
+    "permute_f_y_axes__f16"
+   ]
+  },
+  "bhsd": {
+   "sdpa_ms": 59.4905,
+   "all_ms": 59.4905,
+   "kernels": [
+    "ocl::sdpa::opt__f16"
+   ]
+  }
+ },
+ "1216x704|attn1 video self|1": {
+  "bshd": {
+   "sdpa_ms": 29.496,
+   "all_ms": 31.378,
+   "kernels": [
+    "ocl::sdpa::opt__f16",
+    "permute_f_y_axes__f16"
+   ]
+  },
+  "bhsd": {
+   "sdpa_ms": 29.924,
+   "all_ms": 29.924,
+   "kernels": [
+    "ocl::sdpa::opt__f16"
+   ]
+  }
+ },
+ "1216x704|attn2 text cross|2": {
+  "bshd": {
+   "sdpa_ms": 4.947,
+   "all_ms": 6.4135,
+   "kernels": [
+    "ocl::sdpa::opt__f16",
+    "permute_f_y_axes__f16"
+   ]
+  },
+  "bhsd": {
+   "sdpa_ms": 4.979,
+   "all_ms": 4.979,
+   "kernels": [
+    "ocl::sdpa::opt__f16"
+   ]
+  }
+ },
+ "1216x704|attn2 text cross|1": {
+  "bshd": {
+   "sdpa_ms": 2.532,
+   "all_ms": 3.278,
+   "kernels": [
+    "ocl::sdpa::opt__f16",
+    "permute_f_y_axes__f16"
+   ]
+  },
+  "bhsd": {
+   "sdpa_ms": 2.5975,
+   "all_ms": 2.5975,
+   "kernels": [
+    "ocl::sdpa::opt__f16"
+   ]
+  }
+ },
+ "1216x704|audio_to_video|2": {
+  "bshd": {
+   "sdpa_ms": 0.603,
+   "all_ms": 1.262,
+   "kernels": [
+    "ocl::sdpa::opt__f16",
+    "permute_f_y_axes__f16"
+   ]
+  },
+  "bhsd": {
+   "sdpa_ms": 0.583,
+   "all_ms": 0.583,
+   "kernels": [
+    "ocl::sdpa::opt__f16"
+   ]
+  }
+ },
+ "1216x704|audio_to_video|1": {
+  "bshd": {
+   "sdpa_ms": 0.298,
+   "all_ms": 0.6385000000000001,
+   "kernels": [
+    "ocl::sdpa::opt__f16",
+    "permute_f_y_axes__f16"
+   ]
+  },
+  "bhsd": {
+   "sdpa_ms": 0.312,
+   "all_ms": 0.312,
+   "kernels": [
+    "ocl::sdpa::opt__f16"
+   ]
+  }
+ },
+ "1216x704|video_to_audio|2": {
+  "bshd": {
+   "sdpa_ms": 0.566,
+   "all_ms": 1.8760000000000001,
+   "kernels": [
+    "ocl::sdpa::opt__f16",
+    "permute_f_y_axes__f16"
+   ]
+  },
+  "bhsd": {
+   "sdpa_ms": 0.515,
+   "all_ms": 0.515,
+   "kernels": [
+    "ocl::sdpa::opt__f16"
+   ]
+  }
+ },
+ "1216x704|video_to_audio|1": {
+  "bshd": {
+   "sdpa_ms": 0.298,
+   "all_ms": 0.949,
+   "kernels": [
+    "ocl::sdpa::opt__f16",
+    "permute_f_y_axes__f16"
+   ]
+  },
+  "bhsd": {
+   "sdpa_ms": 0.299,
+   "all_ms": 0.299,
+   "kernels": [
+    "ocl::sdpa::opt__f16"
+   ]
+  }
+ },
+ "1920x1088|attn1 video self|2": {
+  "bshd": {
+   "sdpa_ms": 373.397,
+   "all_ms": 382.4315,
+   "kernels": [
+    "ocl::sdpa::opt__f16",
+    "permute_f_y_axes__f16"
+   ]
+  },
+  "bhsd": {
+   "sdpa_ms": 375.2815,
+   "all_ms": 375.2815,
+   "kernels": [
+    "ocl::sdpa::opt__f16"
+   ]
+  }
+ },
+ "1920x1088|attn1 video self|1": {
+  "bshd": {
+   "sdpa_ms": 177.6845,
+   "all_ms": 182.25099999999998,
+   "kernels": [
+    "ocl::sdpa::opt__f16",
+    "permute_f_y_axes__f16"
+   ]
+  },
+  "bhsd": {
+   "sdpa_ms": 178.3765,
+   "all_ms": 178.3765,
+   "kernels": [
+    "ocl::sdpa::opt__f16"
+   ]
+  }
+ },
+ "1920x1088|attn2 text cross|2": {
+  "bshd": {
+   "sdpa_ms": 12.617,
+   "all_ms": 15.925999999999998,
+   "kernels": [
+    "ocl::sdpa::opt__f16",
+    "permute_f_y_axes__f16"
+   ]
+  },
+  "bhsd": {
+   "sdpa_ms": 12.201,
+   "all_ms": 12.201,
+   "kernels": [
+    "ocl::sdpa::opt__f16"
+   ]
+  }
+ },
+ "1920x1088|attn2 text cross|1": {
+  "bshd": {
+   "sdpa_ms": 5.9675,
+   "all_ms": 7.622,
+   "kernels": [
+    "ocl::sdpa::opt__f16",
+    "permute_f_y_axes__f16"
+   ]
+  },
+  "bhsd": {
+   "sdpa_ms": 6.061000000000001,
+   "all_ms": 6.061000000000001,
+   "kernels": [
+    "ocl::sdpa::opt__f16"
+   ]
+  }
+ },
+ "1920x1088|audio_to_video|2": {
+  "bshd": {
+   "sdpa_ms": 1.4834999999999998,
+   "all_ms": 3.0484999999999998,
+   "kernels": [
+    "ocl::sdpa::opt__f16",
+    "permute_f_y_axes__f16"
+   ]
+  },
+  "bhsd": {
+   "sdpa_ms": 1.433,
+   "all_ms": 1.433,
+   "kernels": [
+    "ocl::sdpa::opt__f16"
+   ]
+  }
+ },
+ "1920x1088|audio_to_video|1": {
+  "bshd": {
+   "sdpa_ms": 0.743,
+   "all_ms": 1.542,
+   "kernels": [
+    "ocl::sdpa::opt__f16",
+    "permute_f_y_axes__f16"
+   ]
+  },
+  "bhsd": {
+   "sdpa_ms": 0.721,
+   "all_ms": 0.721,
+   "kernels": [
+    "ocl::sdpa::opt__f16"
+   ]
+  }
+ },
+ "1920x1088|video_to_audio|2": {
+  "bshd": {
+   "sdpa_ms": 1.138,
+   "all_ms": 4.244000000000001,
+   "kernels": [
+    "ocl::sdpa::opt__f16",
+    "permute_f_y_axes__f16"
+   ]
+  },
+  "bhsd": {
+   "sdpa_ms": 1.1340000000000001,
+   "all_ms": 1.1340000000000001,
+   "kernels": [
+    "ocl::sdpa::opt__f16"
+   ]
+  }
+ },
+ "1920x1088|video_to_audio|1": {
+  "bshd": {
+   "sdpa_ms": 0.6980000000000001,
+   "all_ms": 2.269,
+   "kernels": [
+    "ocl::sdpa::opt__f16",
+    "permute_f_y_axes__f16"
+   ]
+  },
+  "bhsd": {
+   "sdpa_ms": 0.713,
+   "all_ms": 0.713,
+   "kernels": [
+    "ocl::sdpa::opt__f16"
+   ]
+  }
+ }
+}

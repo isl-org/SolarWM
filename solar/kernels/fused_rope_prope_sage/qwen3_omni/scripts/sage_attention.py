@@ -27,14 +27,22 @@ import torch.nn.functional as F
 
 sys.path.insert(0, os.environ.get("SAGE_BUILD_DIR", "/home/gta/omni_bench/kernel/build"))
 import sage_causal  # noqa: E402
+# OpenCL port of the same kernel (Sage_OpenCL/sage_causal.cl via torch_ext/build_torch.sh), module sage_causal_ocl
+sys.path.insert(0, os.environ.get("OCL_BUILD_DIR", "/home/gta/omni_bench/kernel/build_ocl"))
+try:
+    import sage_causal_ocl  # noqa: E402
+except ImportError:
+    sage_causal_ocl = None
 
 NAME = "sage_xpu"
 MIN_Q_LEN = 2
 _COMPARE = False
 _FORCE_SDPA = False             # route every call to SDPA (A/B on one loaded model)
+_KERNEL = "sycl"                # "sycl" (sage_causal) or "ocl" (sage_causal_ocl)
 SDPA_LAYERS = set()             # thinker layer_idx values kept on SDPA (accuracy-sensitive layers)
 _TIMING = False
 TIMED = []                      # (start_event, end_event, info) for thinker prefill attention calls
+TIMED_MODULES = ("ThinkerTextAttention", "Qwen3MoeAttention")   # decoder attention classes that are timed
 
 
 def set_timing(on: bool):
@@ -66,6 +74,13 @@ def set_sdpa_layers(layers):
     """e.g. set_sdpa_layers({3}): layer 3's error grows with context (cos 0.94 @8K -> 0.81 @32K)."""
     SDPA_LAYERS.clear()
     SDPA_LAYERS.update(layers)
+
+
+def set_kernel(name: str):
+    global _KERNEL
+    assert name in ("sycl", "ocl"), name
+    assert name == "sycl" or sage_causal_ocl is not None, "sage_causal_ocl not built (OCL_BUILD_DIR)"
+    _KERNEL = name
 
 
 def set_force_sdpa(on: bool):
@@ -102,7 +117,7 @@ def _why_not_sage(module, query, key, attention_mask, scaling):
 
 def sage_attention_forward(module, query, key, value, attention_mask=None, dropout=0.0,
                            scaling=None, is_causal=None, **kwargs):
-    if _TIMING and query.shape[2] > 1 and type(module).__name__.endswith("ThinkerTextAttention"):
+    if _TIMING and query.shape[2] > 1 and type(module).__name__.endswith(TIMED_MODULES):
         start, end = torch.xpu.Event(enable_timing=True), torch.xpu.Event(enable_timing=True)
         start.record()
         out = _attention(module, query, key, value, attention_mask, dropout, scaling, is_causal, **kwargs)
@@ -125,7 +140,8 @@ def _attention(module, query, key, value, attention_mask=None, dropout=0.0, scal
     q = query.transpose(1, 2).contiguous()
     k = key.transpose(1, 2).contiguous()
     v = value.transpose(1, 2).contiguous()
-    out = sage_causal.forward(q, k, v, is_causal=causal)          # [B, Sq, H, D]
+    kernel = sage_causal_ocl if _KERNEL == "ocl" else sage_causal
+    out = kernel.forward(q, k, v, is_causal=causal)               # [B, Sq, H, D]
     if _COMPARE:
         ref, _ = _sdpa(module, query, key, value, None, 0.0, scaling, causal, **kwargs)
         o, r = out.float().flatten(), ref.float().flatten()

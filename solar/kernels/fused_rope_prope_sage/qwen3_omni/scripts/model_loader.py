@@ -55,11 +55,35 @@ def load(attn_implementation="sdpa", device="xpu", quant_backend="auto_round:tri
         model = Qwen3OmniMoeForConditionalGeneration.from_pretrained(
             MID, config=cfg, dtype=torch.bfloat16, device_map=device, attn_implementation=attn_implementation)
     model.eval()
-    _defragment(model)
+    layers = model.thinker.model.language_model.layers
+    _defragment(layers)
     _last_token_logits(model.thinker.lm_head)
-    _chunk_moe(model)
-    _trim_cache_per_layer(model)
+    _chunk_moe(model.thinker, model.config.thinker_config.text_config.num_hidden_layers)
+    _trim_cache_per_layer(layers)
     return model, Qwen3OmniMoeProcessor.from_pretrained(MID)
+
+
+MOE2507 = "/home/gta/models/ar_qwen3_30b_a3b_2507_int4"   # Intel/Qwen3-30B-A3B-Instruct-2507-int4-AutoRound
+
+
+def load_moe(path=MOE2507, attn_implementation="sdpa", device="xpu", quant_backend="auto_round:tritonv2_zp"):
+    """Plain Qwen3-MoE (Qwen3-30B-A3B-Instruct-2507, same decoder as the Omni thinker) with the same loader
+    fixes as `load`: pinned Triton INT4 backend, small-tensor packing, lean MoE loop, per-layer cache trim."""
+    from transformers import AutoModelForCausalLM, AutoTokenizer
+    torch.xpu.set_per_process_memory_fraction(VRAM_FRACTION)
+    _allow_triton_xpu()
+    cfg = AutoConfig.from_pretrained(path)
+    cfg.quantization_config["backend"] = quant_backend
+    with _TrimCacheWhileLoading():
+        model = AutoModelForCausalLM.from_pretrained(path, config=cfg, dtype=torch.bfloat16, device_map=device,
+                                                     attn_implementation=attn_implementation)
+    model.eval()
+    layers = model.model.layers
+    _defragment(layers)
+    _last_token_logits(model.lm_head)
+    _chunk_moe(model, cfg.num_hidden_layers)
+    _trim_cache_per_layer(layers)
+    return model, AutoTokenizer.from_pretrained(path)
 
 
 def _last_token_logits(lm_head):
@@ -72,7 +96,7 @@ def _last_token_logits(lm_head):
     lm_head.forward = forward
 
 
-def _chunk_moe(model):
+def _chunk_moe(root, n_layers):
     """Replace auto-round's sequential MoE expert loop with a memory-lean, exact equivalent.
 
     auto-round materialises (tokens * top_k, hidden) buffers (gathered inputs, outputs, weighted
@@ -83,7 +107,15 @@ def _chunk_moe(model):
     Applied identically to both attention arms. (Token chunking was tried first: chunk 4096 cost
     +7.5 s TTFT at 32K from repeating the 128-expert loop per chunk.)"""
     patched = 0
-    for m in model.thinker.modules():
+    # Plain Qwen3-MoE: auto-round's LinearQwen3MoeSparseMoeBlock routes, then calls the module-level
+    # sequential_moe_forward(h, selected_experts, routing_weights, experts, num_experts); swap in the same loop.
+    blocks = [m for m in root.modules() if type(m).__name__ == "LinearQwen3MoeSparseMoeBlock"]
+    if blocks:
+        import auto_round.modeling.unfused_moe.qwen3_moe as arq
+        arq.sequential_moe_forward = _lean_moe
+        assert len(blocks) == n_layers, len(blocks)
+        return
+    for m in root.modules():
         if hasattr(m, "experts_forward") and hasattr(m, "gate") and hasattr(m, "experts"):
             experts, n_exp = m.experts, m.num_experts
             def experts_forward(h, top_k_index, top_k_weights, _experts=experts, _n=n_exp):
@@ -105,13 +137,33 @@ def _chunk_moe(model):
                 return acc.to(h.dtype)
             m.experts_forward = experts_forward
             patched += 1
-    assert patched == model.config.thinker_config.text_config.num_hidden_layers, patched
+    assert patched == n_layers, patched
+
+
+def _lean_moe(h, top_k_index, top_k_weights, experts, n_exp):
+    """Same lean expert loop as _chunk_moe, with auto-round's sequential_moe_forward signature."""
+    k = top_k_index.shape[-1]
+    flat = top_k_index.reshape(-1)
+    order = torch.argsort(flat, stable=True)
+    counts = torch.bincount(flat, minlength=n_exp).tolist()
+    tok = order // k
+    w = top_k_weights.reshape(-1)[order].to(torch.float32)
+    acc = torch.zeros(h.shape, dtype=torch.float32, device=h.device)
+    start = 0
+    for e, c in enumerate(counts):
+        if c == 0:
+            continue
+        t = tok[start:start + c]
+        y = experts[e](h.index_select(0, t)).to(torch.float32)
+        acc.index_add_(0, t, y * w[start:start + c, None])
+        start += c
+    return acc.to(h.dtype)
 
 
 TRIM_ABOVE_TOKENS = 16384
 
 
-def _trim_cache_per_layer(model):
+def _trim_cache_per_layer(layers):
     """At ~63K tokens every layer allocates ~1 GiB transients (fp32 norm upcasts, MoE accumulator,
     attention temporaries); the caching allocator ends up with ~5.7 GiB of unusable free blocks and
     OOMs. Release cached blocks before each decoder layer for long prefills only (one sync per
@@ -121,7 +173,7 @@ def _trim_cache_per_layer(model):
         h = args[0] if args else kwargs.get("hidden_states")
         if h is not None and h.dim() == 3 and h.shape[1] > TRIM_ABOVE_TOKENS:
             torch.xpu.empty_cache()
-    for layer in model.thinker.model.language_model.layers:
+    for layer in layers:
         layer.register_forward_pre_hook(pre_hook, with_kwargs=True)
 
 
@@ -129,7 +181,7 @@ PACK_BELOW_BYTES = 2 * 2**20
 PACK_ALIGN_BYTES = 256
 
 
-def _defragment(model):
+def _defragment(layers):
     """Pack small weight tensors into one buffer per (decoder layer, dtype).
 
     Each expert's INT4 weights are ~0.75 MB; the caching allocator serves < 1 MB requests from
@@ -139,7 +191,7 @@ def _defragment(model):
     the packed buffers (256-byte aligned)."""
     torch.xpu.synchronize()
     before = torch.xpu.memory_reserved() - torch.xpu.memory_allocated()
-    for layer in model.thinker.model.language_model.layers:
+    for layer in layers:
         groups = {}
         for mod in layer.modules():
             for store in (mod._parameters, mod._buffers):
