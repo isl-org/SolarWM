@@ -45,7 +45,7 @@ ap.add_argument("--attn", default="sdpa", choices=["sdpa", "sage", "int4"],
                      "int4: SageAttention2 INT4 (sycl_tla_opt) on --sage-sites")
 ap.add_argument("--sage-sites", nargs="*", default=["attn1", "attn2"],
                 help="block attention sites routed to Sage (video self-attn, text cross-attn)")
-ap.add_argument("--ocl-options", default="-DSAGE_WG_SYNC_MIN_KV=8192", help="LTX build options for sage_causal.cl")
+ap.add_argument("--ocl-options", default="-DSAGE_WG_SYNC_MIN_KV=8192", help="LTX build options for sage_attention.cl")
 ap.add_argument("--no-decode", action="store_true")
 a = ap.parse_args()
 os.makedirs(a.out, exist_ok=True)

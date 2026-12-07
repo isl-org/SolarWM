@@ -27,7 +27,7 @@ import torch.nn.functional as F
 
 sys.path.insert(0, os.environ.get("SAGE_BUILD_DIR", "/home/gta/omni_bench/kernel/build"))
 import sage_causal  # noqa: E402
-# OpenCL port of the same kernel (Sage_OpenCL/sage_causal.cl via torch_ext/build_torch.sh), module sage_causal_ocl
+# OpenCL port of the same kernel (Sage_OpenCL/sage_attention.cl via torch_ext/build_torch.sh), module sage_causal_ocl
 sys.path.insert(0, os.environ.get("OCL_BUILD_DIR", "/home/gta/omni_bench/kernel/build_ocl"))
 try:
     import sage_causal_ocl  # noqa: E402

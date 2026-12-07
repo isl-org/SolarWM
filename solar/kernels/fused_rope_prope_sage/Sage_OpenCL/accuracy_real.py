@@ -12,7 +12,7 @@ sys.path.insert(0, "/home/gta/omni_bench/kernel/build")
 import sage_causal
 
 CAP = "/home/gta/omni_bench/act_capture"
-BENCH = os.environ.get("SAGE_OCL_BENCH", "/tmp/sage_ocl/bench")  # needs sage_causal.cl in its cwd
+BENCH = os.environ.get("SAGE_OCL_BENCH", "/tmp/sage_ocl/bench")  # needs sage_attention.cl in its cwd
 WORK = "/tmp/sage_ocl/acc/work"
 R_LAST, R_SPREAD = 256, 768
 out_json = sys.argv[1]

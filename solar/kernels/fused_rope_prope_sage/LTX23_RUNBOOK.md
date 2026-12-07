@@ -11,7 +11,7 @@ The OpenVINO team wants our SageAttention in **LTX-2.3** (`diffusers/LTX-2.3-Dif
 GenAI 2026.5.0, exported by optimum-intel with attention fused into one SDPA op that the GPU plugin runs with
 OpenCL kernels). Two kernels are handed over and the OpenVINO team decides which trade-off it wants:
 
-- **INT8** — `Sage_OpenCL/sage_causal.cl` (INT8 Q·Kᵀ, bf16/fp16 P·V), through the PyTorch launcher in
+- **INT8** — `Sage_OpenCL/sage_attention.cl` (INT8 Q·Kᵀ, bf16/fp16 P·V), through the PyTorch launcher in
   `Sage_OpenCL/torch_ext/`. Reproduces the SDPA video within run-to-run noise. Build option for LTX:
   `-DSAGE_WG_SYNC_MIN_KV=8192`.
 - **INT4** — `sycl_tla_opt.sycl` (SageAttention2: INT4 Q·Kᵀ with Q and K smoothing). About 12% faster on
@@ -25,7 +25,7 @@ connectors fill prompt padding with learned registers), so no mask support is ne
 
 | What | Path |
 |---|---|
-| OpenCL kernel, its PyTorch launcher (module `sage_causal_ocl`, same API as `sage_causal`) | `Sage_OpenCL/sage_causal.cl`, `Sage_OpenCL/torch_ext/{sage_causal_ocl.cpp,build_torch.sh}` |
+| OpenCL kernel, its PyTorch launcher (module `sage_causal_ocl`, same API as `sage_causal`) | `Sage_OpenCL/sage_attention.cl`, `Sage_OpenCL/torch_ext/{sage_causal_ocl.cpp,build_torch.sh}` |
 | INT4 kernel | `sycl_tla_opt.sycl` |
 | LTX scripts (version-controlled copy) | `ltx23/` (this folder); run copies live in `/home/gta/omni_bench/ltx/` |
 | Kernel tools for LTX shapes | `ltx23/kernel_tools/` → `/home/gta/omni_bench/kernel/` |

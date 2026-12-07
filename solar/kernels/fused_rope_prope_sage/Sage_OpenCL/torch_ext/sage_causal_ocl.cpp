@@ -1,4 +1,4 @@
-// PyTorch XPU launcher for sage_causal.cl.
+// PyTorch XPU launcher for sage_attention.cl.
 //
 // Exposes the same Python API as sage_causal.sycl -- forward(q, k, v, is_causal=False) on
 // contiguous [B,S,H,D] fp16/bf16 XPU tensors -- so the Qwen3-Omni / Qwen3-VL harnesses can load
@@ -151,7 +151,7 @@ torch::Tensor forward(torch::Tensor q, torch::Tensor k, torch::Tensor v, bool is
 }
 
 std::string info() {
-  return std::string("sage_causal.cl sha256=") + kSageClSha + " options='" + build_options(0, false) +
+  return std::string("sage_attention.cl sha256=") + kSageClSha + " options='" + build_options(0, false) +
          "' (D/dtype set per call)" + (std::getenv("SAGE_OCL_SOURCE") ? " source=$SAGE_OCL_SOURCE" : "");
 }
 

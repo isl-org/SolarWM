@@ -1,4 +1,4 @@
-"""Tune sage_causal.cl build options for LTX-2.3 attention shapes (interleaved, one process per variant).
+"""Tune sage_attention.cl build options for LTX-2.3 attention shapes (interleaved, one process per variant).
 
 Each variant is a set of OpenCL build macros (passed through SAGE_OCL_OPTIONS to sage_causal_ocl). A
 worker process builds it and times sage_causal_ocl.forward (full call incl. quantisation, non-causal)

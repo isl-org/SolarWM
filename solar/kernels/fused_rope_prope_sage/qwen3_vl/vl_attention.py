@@ -7,7 +7,7 @@ Prefill (q_len >= 2): one kernel call per (layer, chunk); the chunk's queries at
 the cache, with a bottom-right aligned causal mask (query i sees keys <= i + Skv - Sq).
   * "sage":  sage_causal  (smoothed INT4 Q*K^T, bf16 P*V)
   * "flash": flash_causal (bf16 flash attention, same sycl-tla tiling) -- the baseline
-  * "sage_ocl": sage_causal_ocl (the OpenCL C port of sage_causal, Sage_OpenCL/sage_causal.cl)
+  * "sage_ocl": sage_causal_ocl (the OpenCL C port of sage_causal, Sage_OpenCL/sage_attention.cl)
 Decode (q_len == 1): torch SDPA with native GQA for both arms (no mask; the token sees all keys).
 
 No attention mask is ever materialised: the registered mask builder returns None (an explicit
@@ -26,7 +26,7 @@ sys.path.insert(0, os.environ.get("SAGE_BUILD_DIR", f"{KDIR}/build"))
 sys.path.insert(0, os.environ.get("FLASH_BUILD_DIR", f"{KDIR}/build_flash"))
 import sage_causal   # noqa: E402
 import flash_causal  # noqa: E402
-# OpenCL port of the same kernel (Sage_OpenCL/sage_causal.cl via torch_ext/build_torch.sh), module sage_causal_ocl
+# OpenCL port of the same kernel (Sage_OpenCL/sage_attention.cl via torch_ext/build_torch.sh), module sage_causal_ocl
 sys.path.insert(0, os.environ.get("OCL_BUILD_DIR", f"{KDIR}/build_ocl"))
 try:
     import sage_causal_ocl  # noqa: E402

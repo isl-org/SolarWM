@@ -167,7 +167,7 @@ struct Runner {
         queue = clCreateCommandQueueWithProperties(context, device, props, &err);
         CL_CHECK(err);
 
-        const std::string source = read_file("sage_causal.cl");
+        const std::string source = read_file("sage_attention.cl");
         const char *src = source.c_str();
         const size_t len = source.size();
         program = clCreateProgramWithSource(context, 1, &src, &len, &err);

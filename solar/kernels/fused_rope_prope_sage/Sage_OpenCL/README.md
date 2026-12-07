@@ -4,7 +4,7 @@ This directory contains an OpenCL C port targeting the exact behavior and data-l
 
 ## Files
 
-- `sage_causal.cl` — Intel OpenCL 3.0 quantization and attention kernels.
+- `sage_attention.cl` — Intel OpenCL 3.0 quantization and attention kernels.
 - `bench_opencl.cpp` — native OpenCL runner with event timing, fixed fixtures, and dump support.
 - `compare_sycl.py` — direct output-bit comparison with the installed SYCL extension.
 - `check_intermediates.py` — validation for centering, quantization, packing, and score intermediates.
@@ -348,14 +348,14 @@ Typical command shape:
 
 ```bash
 ocloc compile \
-  -file sage_causal.cl \
+  -file sage_attention.cl \
   -device bmg \
   -options '-cl-std=CL3.0 -cl-mad-enable -cl-intel-256-GRF-per-thread -DSAGE_HEAD_DIM=128 -DSAGE_INPUT_BF16=1'
 ```
 
 `bench_opencl --check` compares against an FP64 CPU reference. At `B=1, Sq=300, Skv=384, Hq=8, Hkv=4`, BF16, non-causal, the max absolute error is 2.6e-4 and the RMS error is 5.1e-5. (The previous version gave 1.1e-2 here because of the dropped-last-V-row bug below.) Absolute error is the useful measure: BF16 output rounding and the INT8 score approximation inflate relative error near zero.
 
-The native benchmark is built and run without PyTorch (it reads `sage_causal.cl` from the working directory; link `libOpenCL.so.1` directly if the `-dev` symlink is missing):
+The native benchmark is built and run without PyTorch (it reads `sage_attention.cl` from the working directory; link `libOpenCL.so.1` directly if the `-dev` symlink is missing):
 
 ```bash
 g++ -O2 -std=c++17 bench_opencl.cpp -lOpenCL -o /tmp/bench_opencl   # or .../libOpenCL.so.1
